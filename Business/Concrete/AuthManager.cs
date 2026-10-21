@@ -20,8 +20,18 @@ namespace Business.Concrete
 
         public IDataResult<User> Register(UserForRegisterDto userForRegisterDto, string password)
         {
+            // Adım 1: Email'in zaten kayıtlı olup olmadığını kontrol et
+            var userExists = _userService.GetByMail(userForRegisterDto.Email);
+            if (userExists != null)
+            {
+                return new ErrorDataResult<User>(null, "Bu email adresi zaten kayıtlı");
+            }
+
+            // Adım 2: Şifreyi hashle
             byte[] passwordHash, passwordSalt;
             HashingHelper.CreatePasswordHash(password, out passwordHash, out passwordSalt);
+
+            // Adım 3: Yeni kullanıcı nesnesi oluştur
             var user = new User
             {
                 Email = userForRegisterDto.Email,
@@ -31,6 +41,8 @@ namespace Business.Concrete
                 PasswordSalt = passwordSalt,
                 Status = true
             };
+
+            // Adım 4: Veritabanına ekle
             _userService.Add(user);
             return new SuccessDataResult<User>(user, "Kayıt oldu");
         }
