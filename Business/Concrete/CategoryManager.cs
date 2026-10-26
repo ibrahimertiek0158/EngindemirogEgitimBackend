@@ -17,6 +17,16 @@ namespace Business.Concrete
             _categoryDal = categoryDal;
         }
 
+        public IDataResult<List<Category>> Add(Category category)
+        {
+            throw new NotImplementedException();
+        }
+
+        public IDataResult<List<Category>> Delete()
+        {
+            throw new NotImplementedException();
+        }
+
         public IDataResult<List<Category>> GetAll()
         {
             //İş kodları
@@ -27,6 +37,11 @@ namespace Business.Concrete
         public IDataResult<Category> GetById(int categoryId)
         {
             return new SuccessDataResult<Category>(_categoryDal.Get(c=>c.CategoryId == categoryId));
+        }
+
+        public IDataResult<List<Category>> Update()
+        {
+            throw new NotImplementedException();
         }
     }
 }

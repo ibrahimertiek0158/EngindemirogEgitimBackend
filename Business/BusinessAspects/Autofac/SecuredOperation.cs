@@ -1,4 +1,4 @@
-﻿using Core.Utilities.Interceptors;
+using Core.Utilities.Interceptors;
 using Core.Utilities.IoC;
 using Microsoft.AspNetCore.Http;
 using System;
@@ -8,6 +8,7 @@ using Castle.DynamicProxy;
 using Microsoft.Extensions.DependencyInjection;
 using Core.Extensions;
 using Business.Constants;
+using System.Linq;
 
 namespace Business.BusinessAspects.Autofac
 {
@@ -26,12 +27,15 @@ namespace Business.BusinessAspects.Autofac
 
         protected override void OnBefore(IInvocation invocation)
         {
-            var roleClaims = _httpContextAccessor.HttpContext.User.ClaimRoles();
-            foreach (var role in _roles)
+            var roleClaims = _httpContextAccessor.HttpContext?.User?.ClaimRoles();
+            if (roleClaims != null)
             {
-                if (roleClaims.Contains(role))
+                foreach (var role in _roles)
                 {
-                    return;
+                    if (roleClaims.Any(r => string.Equals(r, role.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    {
+                        return;
+                    }
                 }
             }
             throw new Exception(Messages.AuthorizationDenied);

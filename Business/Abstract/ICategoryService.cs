@@ -10,5 +10,9 @@ namespace Business.Abstract
     {
         IDataResult<List<Category>> GetAll();
         IDataResult<Category> GetById(int categoryId);
+        
+        IDataResult<List<Category>> Add(Category category);
+        IDataResult<List<Category>> Update();
+        IDataResult<List<Category>> Delete();
     }
 }
