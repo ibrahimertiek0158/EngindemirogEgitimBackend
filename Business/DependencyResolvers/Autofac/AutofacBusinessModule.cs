@@ -43,6 +43,9 @@ namespace Business.DependencyResolvers.Autofac
                     Selector = new AspectInterceptorSelector()
                 }).SingleInstance();
 
+            builder.RegisterType<FavoriteManager>().As<IFavoriteService>().SingleInstance();
+            builder.RegisterType<EfFavoriteDal>().As<IFavoriteDal>().SingleInstance();
+
 
         }
     }
