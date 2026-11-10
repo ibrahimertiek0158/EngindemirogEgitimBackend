@@ -159,5 +159,37 @@ namespace Business.Concrete
             return null;
         }
 
+        public IDataResult<OrderSummaryDto> CalculateOrderTotal(List<CartItemDto> cartItems)
+        {
+            decimal subtotal = 0;
+            decimal totalVat = 0;
+
+            foreach (var item in cartItems)
+            {
+                var product = _productDal.Get(p => p.ProductId == item.ProductId);
+                if (product == null)
+                {
+                    return new ErrorDataResult<OrderSummaryDto>("Ürün bulunamadı.");
+                }
+
+                decimal vatRAte = product.CategoryId == 1 ? 0.10m : 0.20m;
+
+                decimal itemNetPrice = product.UnitPrice * item.Quantity;
+                decimal itemVat = itemNetPrice * vatRAte;
+
+                subtotal += itemNetPrice;
+                totalVat += itemVat;
+            }
+            var summary = new OrderSummaryDto
+            {
+                SubTotal = subtotal,
+                TotalVat = totalVat,
+                GrandTotal = subtotal + totalVat
+            };
+
+            return new SuccessDataResult<OrderSummaryDto>(summary);
+
+        }
+
     }
 }

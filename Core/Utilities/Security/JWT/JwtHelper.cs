@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Core.Utilities.Security.JWT
@@ -63,6 +64,23 @@ namespace Core.Utilities.Security.JWT
             claims.AddRoles(operationClaims.Select(c => c.Name).ToArray());
 
             return claims;
+        }
+
+        public RefreshTokenDto CreateRefreshToken()
+        {
+            var randomNumber = new byte[64];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomNumber);
+            }
+
+            var refreshToken = new RefreshTokenDto
+            {
+                Token = Convert.ToBase64String(randomNumber),
+                ExpiryDate = DateTime.UtcNow.AddMinutes(_tokenOptions.RefreshTokenExpiration)
+            };
+
+            return refreshToken;
         }
     }
 }

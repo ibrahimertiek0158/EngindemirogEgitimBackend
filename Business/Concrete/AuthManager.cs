@@ -1,8 +1,9 @@
-﻿using Business.Abstract;
+using Business.Abstract;
 using Core.Entities.Concrete;
 using Core.Utilities.Results;
 using Core.Utilities.Security.Hashing;
 using Core.Utilities.Security.JWT;
+using DataAccess.Abstract;
 using Entities.DTOs;
 
 namespace Business.Concrete
@@ -11,11 +12,13 @@ namespace Business.Concrete
     {
         private IUserService _userService;
         private ITokenHelper _tokenHelper;
+        private IRefreshTokenDal _refreshTokenDal;
 
-        public AuthManager(IUserService userService, ITokenHelper tokenHelper)
+        public AuthManager(IUserService userService, ITokenHelper tokenHelper, IRefreshTokenDal refreshTokenDal)
         {
             _userService = userService;
             _tokenHelper = tokenHelper;
+            _refreshTokenDal = refreshTokenDal;
         }
 
         public IDataResult<User> Register(UserForRegisterDto userForRegisterDto, string password)
@@ -76,7 +79,31 @@ namespace Business.Concrete
         {
             var claims = _userService.GetClaims(user);
             var accessToken = _tokenHelper.CreateToken(user, claims);
-            return new SuccessDataResult<AccessToken>(accessToken, "Hoşgeldiniz "+(user.FirstName+" "+user.LastName));
+            return new SuccessDataResult<AccessToken>(accessToken, "Hoşgeldiniz " + (user.FirstName + " " + user.LastName));
+        }
+
+        public IDataResult<TokenResponse> CreateTokenResponse(User user)
+        {
+            var operationClaims = _userService.GetClaims(user);
+            var accessToken = _tokenHelper.CreateToken(user, operationClaims);
+            var refreshToken = _tokenHelper.CreateRefreshToken();
+
+            // Refresh Token'ı veritabanına kaydet
+            var refreshTokenEntity = new RefreshToken
+            {
+                UserId = user.Id,
+                Token = refreshToken.Token,
+                ExpiryDate = refreshToken.ExpiryDate
+            };
+            _refreshTokenDal.Add(refreshTokenEntity);
+
+            var response = new TokenResponse
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken
+            };
+
+            return new SuccessDataResult<TokenResponse>(response, $"Hoşgeldiniz {user.FirstName} {user.LastName}");
         }
     }
 }

@@ -2,6 +2,7 @@
 using FluentValidation;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Business.ValidationRules.FluentValidation
@@ -17,7 +18,15 @@ namespace Business.ValidationRules.FluentValidation
             RuleFor(p => p.UnitPrice).GreaterThanOrEqualTo(10).When(p => p.CategoryId == 1);
             RuleFor(p => p.ProductName).Must(StartWithA).WithMessage("Ürünler A harfi ile başlamalı");
 
-        }
+            RuleFor(p => p.VatRate).GreaterThanOrEqualTo(0).WithMessage("KDV oranı negatif olamaz.");
+            RuleFor(p => p.VatRate).Must(ValidVatRates).WithMessage("Geçersiz KDV oranı! Sadece %1, %10 veya %20 girilebilir.");
+            private bool ValidVatRates(decimal vatRate)
+            {
+                decimal[] validRates = { 1, 10, 20 };
+                return validRates.Contains(vatRate);
+            }
+
+            
 
         private bool StartWithA(string arg)
         {

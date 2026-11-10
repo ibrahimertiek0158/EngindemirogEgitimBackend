@@ -68,6 +68,10 @@ namespace WebAPI
                new CoreModule()
             });
 
+            // Refresh Token Services - EKLE
+            services.AddScoped<IRefreshTokenDal, EfRefreshTokenDal>();
+            services.AddScoped<IRefreshTokenService, RefreshTokenManager>();
+
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

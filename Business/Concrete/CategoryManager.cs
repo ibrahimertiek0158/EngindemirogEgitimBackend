@@ -19,7 +19,9 @@ namespace Business.Concrete
 
         public IDataResult<List<Category>> Add(Category category)
         {
-            throw new NotImplementedException();
+            _categoryDal.Add(category);
+
+            return new SuccessDataResult<List<Category>>(_categoryDal.GetAll(), "Kategori eklendi");
         }
 
         public IDataResult<List<Category>> Delete()
