@@ -1,11 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Business.Abstract;
 using Entities.Concrete;
+using Microsoft.AspNetCore.Mvc;
 
 namespace WebAPI.Controllers
 {
@@ -13,7 +8,7 @@ namespace WebAPI.Controllers
     [ApiController]
     public class CategoriesController : ControllerBase
     {
-        private ICategoryService _categoryService;
+        private readonly ICategoryService _categoryService;
 
         public CategoriesController(ICategoryService categoryService)
         {
@@ -30,6 +25,18 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result);
         }
+
+        [HttpGet("getbyid")]
+        public IActionResult GetById(int categoryId)
+        {
+            var result = _categoryService.GetById(categoryId);
+            if (result.Success)
+            {
+                return Ok(result);
+            }
+            return BadRequest(result);
+        }
+
         [HttpPost("add")]
         public IActionResult Add(Category category)
         {
@@ -40,26 +47,27 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result);
         }
-        [HttpGet("delete")]
 
-        [HttpGet("update")]
-        public IActionResult Update(){
+        [HttpPost("update")]
+        public IActionResult Update()
+        {
             var result = _categoryService.Update();
-            if(result.Success)
+            if (result.Success)
             {
                 return Ok(result);
             }
             return BadRequest(result);
         }
-        [HttpGet("delete")]
-        public IActionResult Delete(){
+
+        [HttpPost("delete")]
+        public IActionResult Delete()
+        {
             var result = _categoryService.Delete();
-            if(result.Success)
+            if (result.Success)
             {
                 return Ok(result);
             }
             return BadRequest(result);
         }
     }
-
 }

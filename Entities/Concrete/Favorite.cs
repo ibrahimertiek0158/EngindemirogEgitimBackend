@@ -1,7 +1,6 @@
-﻿using Core.Entities;
-using System;
 using Core.Entities;
 using System;
+
 namespace Entities.Concrete
 {
     public class Favorite : IEntity
